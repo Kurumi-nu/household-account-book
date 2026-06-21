@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Household account book</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF9FB2">
+<meta name="description" content="暮らしのお金をやさしく記録できる家計簿アプリ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Household account book">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <header class="app-header">
+    <svg class="header-deco header-deco-left" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+      <path d="M30 44C26 34 24 24 27 6" stroke="#A8916F" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M27 18c-5-2-9-1-13 2" stroke="#9CA77D" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M28 28c-4-1-8 0-11 3" stroke="#9CA77D" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="12" cy="19" rx="4.2" ry="2.6" transform="rotate(-18 12 19)" fill="#BFC79E"/>
+      <ellipse cx="14" cy="32" rx="4" ry="2.5" transform="rotate(-10 14 32)" fill="#BFC79E"/>
+      <g>
+        <circle cx="25" cy="8" r="2.1" fill="#C98A78"/>
+        <circle cx="21.5" cy="6.5" r="2.1" fill="#D8A88E"/>
+        <circle cx="22.5" cy="10" r="2.1" fill="#D8A88E"/>
+        <circle cx="26" cy="11" r="2.1" fill="#C98A78"/>
+        <circle cx="23.5" cy="8.5" r="1.6" fill="#E7B89A"/>
+      </g>
+      <g transform="translate(4 -2)">
+        <circle cx="13" cy="6" r="1.5" fill="#D8A88E"/>
+        <circle cx="10.5" cy="5" r="1.5" fill="#C98A78"/>
+        <circle cx="11.5" cy="8" r="1.5" fill="#E7B89A"/>
+      </g>
+    </svg>
+    <div class="brand-copy">
+      <h1>Household account book</h1>
+      <p>暮らしのお金を、やさしく整える</p>
+    </div>
+    <svg class="header-deco header-deco-right" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+      <path d="M30 44C26 34 24 24 27 6" stroke="#A8916F" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M27 18c-5-2-9-1-13 2" stroke="#9CA77D" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M28 28c-4-1-8 0-11 3" stroke="#9CA77D" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="12" cy="19" rx="4.2" ry="2.6" transform="rotate(-18 12 19)" fill="#BFC79E"/>
+      <ellipse cx="14" cy="32" rx="4" ry="2.5" transform="rotate(-10 14 32)" fill="#BFC79E"/>
+      <g>
+        <circle cx="25" cy="8" r="2.1" fill="#C98A78"/>
+        <circle cx="21.5" cy="6.5" r="2.1" fill="#D8A88E"/>
+        <circle cx="22.5" cy="10" r="2.1" fill="#D8A88E"/>
+        <circle cx="26" cy="11" r="2.1" fill="#C98A78"/>
+        <circle cx="23.5" cy="8.5" r="1.6" fill="#E7B89A"/>
+      </g>
+      <g transform="translate(4 -2)">
+        <circle cx="13" cy="6" r="1.5" fill="#D8A88E"/>
+        <circle cx="10.5" cy="5" r="1.5" fill="#C98A78"/>
+        <circle cx="11.5" cy="8" r="1.5" fill="#E7B89A"/>
+      </g>
+    </svg>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ホーム -->
+    <section id="view-home" class="view">
+      <div class="month-nav">
+        <button class="nav-arrow" id="home-prev-month" aria-label="前の月">‹</button>
+        <span class="month-label" id="home-month-label">2026年6月</span>
+        <button class="nav-arrow" id="home-next-month" aria-label="次の月">›</button>
+      </div>
+
+      <div class="summary-cards">
+        <div class="card summary-card income">
+          <span class="summary-label">収入</span>
+          <span class="summary-value" id="home-income">¥0</span>
+        </div>
+        <div class="card summary-card expense">
+          <span class="summary-label">支出</span>
+          <span class="summary-value" id="home-expense">¥0</span>
+        </div>
+        <div class="card summary-card balance">
+          <span class="summary-label">残り</span>
+          <span class="summary-value" id="home-balance">¥0</span>
+        </div>
+      </div>
+
+      <p class="monthly-insight" id="home-insight">今月の記録をまとめています</p>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">だれの分？</h2>
+        </div>
+        <div class="chip-row" id="home-person-filter"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">カテゴリ別 支出</h2>
+        <div id="home-bar-chart" class="bar-chart"></div>
+        <p class="empty-hint" id="home-bar-empty" hidden>まだ記録がありません。「入力」タブから記録してみましょう。</p>
+      </div>
+
+      <div class="card" id="home-goal-card">
+        <h2 class="card-title">貯金目標</h2>
+        <div id="home-goal-content"></div>
+      </div>
+    </section>
+
+    <!-- 入力 -->
+    <section id="view-add" class="view">
+      <div class="card">
+        <h2 class="card-title">記録する</h2>
+        <form id="add-form">
+          <div class="type-toggle">
+            <button type="button" class="type-btn active" data-type="expense">支出</button>
+            <button type="button" class="type-btn" data-type="income">収入</button>
+          </div>
+
+          <label class="field-label" for="input-date">日付</label>
+          <input type="date" id="input-date" class="text-input" required>
+
+          <label class="field-label" for="input-amount">金額</label>
+          <div class="amount-input-wrap">
+            <span aria-hidden="true">¥</span>
+            <input type="number" id="input-amount" class="text-input amount-input" inputmode="numeric" placeholder="0" min="1" required>
+          </div>
+
+          <label class="field-label">カテゴリ</label>
+          <div class="chip-row" id="input-category-row"></div>
+
+          <label class="field-label">だれの分？</label>
+          <div class="chip-row" id="input-person-row"></div>
+
+          <label class="field-label" for="input-memo">メモ <span class="optional-label">任意</span></label>
+          <input type="text" id="input-memo" class="text-input" maxlength="40" placeholder="例：スーパー、ランチなど">
+
+          <button type="submit" class="primary-btn">保存する</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">最近の記録</h2>
+        <ul id="recent-list" class="tx-list"></ul>
+        <p class="empty-hint" id="recent-empty" hidden>まだ記録がありません。</p>
+      </div>
+    </section>
+
+    <!-- カレンダー -->
+    <section id="view-calendar" class="view">
+      <div class="month-nav">
+        <button class="nav-arrow" id="cal-prev-month" aria-label="前の月">‹</button>
+        <span class="month-label" id="cal-month-label">2026年6月</span>
+        <button class="nav-arrow" id="cal-next-month" aria-label="次の月">›</button>
+      </div>
+      <div class="card">
+        <div class="calendar-weekdays">
+          <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </div>
+
+      <div class="card" id="calendar-day-detail">
+        <h2 class="card-title" id="calendar-day-title">日付を選んでください</h2>
+        <ul id="calendar-day-list" class="tx-list"></ul>
+        <p class="empty-hint" id="calendar-day-empty" hidden>この日の記録はありません。</p>
+      </div>
+    </section>
+
+    <!-- 一覧 -->
+    <section id="view-list" class="view">
+      <div class="card">
+        <h2 class="card-title">記録一覧</h2>
+        <div class="filter-row">
+          <div class="filter-group">
+            <span class="filter-group-label">だれの分</span>
+            <select id="list-filter-person" class="select-input"></select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-group-label">カテゴリ</span>
+            <select id="list-filter-category" class="select-input"></select>
+          </div>
+        </div>
+        <ul id="list-all" class="tx-list"></ul>
+        <p class="empty-hint" id="list-empty" hidden>記録がありません。</p>
+      </div>
+    </section>
+
+    <!-- 目標 -->
+    <section id="view-goal" class="view">
+      <div class="card">
+        <h2 class="card-title">貯金目標を設定</h2>
+        <form id="goal-form">
+          <label class="field-label" for="goal-label">目標の名前</label>
+          <input type="text" id="goal-label" class="text-input" placeholder="例：旅行資金">
+
+          <label class="field-label" for="goal-amount">目標金額</label>
+          <input type="number" id="goal-amount" class="text-input" inputmode="numeric" min="0" placeholder="0">
+
+          <label class="field-label" for="goal-date">目標日（任意）</label>
+          <input type="date" id="goal-date" class="text-input">
+
+          <button type="submit" class="primary-btn">目標を保存</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">進捗</h2>
+        <div id="goal-progress-detail"></div>
+      </div>
+    </section>
+
+    <!-- 設定 -->
+    <section id="view-settings" class="view">
+      <div class="card install-card" id="install-card">
+        <div class="install-heading">
+          <span class="install-icon" aria-hidden="true">⌂</span>
+          <div>
+            <h2 class="card-title">アプリとして使う</h2>
+            <p class="card-desc" id="install-status">ホーム画面に追加すると、すぐに開けてオフラインでも使えます。</p>
+          </div>
+        </div>
+        <button type="button" id="install-app-btn" class="primary-btn install-btn">ホーム画面に追加する</button>
+        <div id="install-help" class="install-help" hidden>
+          <p id="install-help-title">ブラウザのメニューから追加できます</p>
+          <ol id="install-help-steps"></ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">使う人を管理</h2>
+        <p class="card-desc">「子供1」「子供2」のように、誰の支出かを分けて記録できます。名前は自由に変更できます。</p>
+        <ul id="people-list" class="people-list"></ul>
+        <form id="add-person-form" class="inline-form">
+          <input type="text" id="new-person-name" class="text-input" placeholder="新しく追加（例：長男）">
+          <button type="submit" class="primary-btn small">追加</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">データ</h2>
+        <p class="card-desc">データはこの端末の中だけに保存されます。機種変更や万一に備えて、ときどきバックアップしてください。</p>
+        <div class="data-actions">
+          <button type="button" id="export-data-btn" class="secondary-btn">バックアップを書き出す</button>
+          <label class="secondary-btn file-btn" for="import-data-input">バックアップを復元</label>
+          <input type="file" id="import-data-input" accept="application/json,.json" hidden>
+        </div>
+        <button type="button" id="reset-data-btn" class="danger-btn">すべてのデータを削除する</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"/></svg>
+      <span>ホーム</span>
+    </button>
+    <button class="nav-btn" data-view="add">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5 19 8l-9.5 9.5-4 1 1-4Z"/><path d="M13.5 6.5 17 10"/></svg>
+      <span>入力</span>
+    </button>
+    <button class="nav-btn" data-view="calendar">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16"/><path d="M8 3.5v3M16 3.5v3"/></svg>
+      <span>カレンダー</span>
+    </button>
+    <button class="nav-btn" data-view="list">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h10M9 12h10M9 18h10"/><circle cx="5" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg>
+      <span>一覧</span>
+    </button>
+    <button class="nav-btn" data-view="goal">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="0.6" fill="currentColor" stroke="none"/></svg>
+      <span>目標</span>
+    </button>
+    <button class="nav-btn" data-view="settings">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.8"/><path d="M12 4v2.3M12 17.7V20M4 12h2.3M17.7 12H20M6.3 6.3l1.6 1.6M16.1 16.1l1.6 1.6M17.7 6.3l-1.6 1.6M7.9 16.1l-1.6 1.6"/></svg>
+      <span>設定</span>
+    </button>
+  </nav>
+
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/storage.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
