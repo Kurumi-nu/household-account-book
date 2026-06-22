@@ -28,7 +28,7 @@ function defaultData() {
     categories: DEFAULT_CATEGORIES,
     people: DEFAULT_PEOPLE,
     transactions: [],
-    goal: { label: "", amount: 0, date: "" }
+    goals: []
   };
 }
 
@@ -38,13 +38,30 @@ function loadData() {
     if (!raw) return defaultData();
     const parsed = JSON.parse(raw);
     const base = defaultData();
+    const transactions = Array.isArray(parsed.transactions)
+      ? parsed.transactions.map((t) => ({ ...t, memo: typeof t.memo === "string" ? t.memo : "" }))
+      : [];
+
+    let goals = Array.isArray(parsed.goals) ? parsed.goals : base.goals;
+    if (!Array.isArray(parsed.goals) && parsed.goal && parsed.goal.amount) {
+      // 旧バージョン（単一の目標）からの移行
+      const savedSoFar = transactions
+        .filter((t) => t.categoryId === "saving")
+        .reduce((sum, t) => sum + (t.type === "income" ? -t.amount : t.amount), 0);
+      goals = [{
+        id: "migrated",
+        label: parsed.goal.label || "",
+        amount: parsed.goal.amount || 0,
+        date: parsed.goal.date || "",
+        saved: savedSoFar
+      }];
+    }
+
     return {
       categories: parsed.categories && parsed.categories.length ? parsed.categories : base.categories,
       people: parsed.people && parsed.people.length ? parsed.people : base.people,
-      transactions: Array.isArray(parsed.transactions)
-        ? parsed.transactions.map((t) => ({ ...t, memo: typeof t.memo === "string" ? t.memo : "" }))
-        : [],
-      goal: parsed.goal || base.goal
+      transactions,
+      goals
     };
   } catch (e) {
     return defaultData();

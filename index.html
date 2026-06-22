@@ -195,24 +195,13 @@
     <!-- 目標 -->
     <section id="view-goal" class="view">
       <div class="card">
-        <h2 class="card-title">貯金目標を設定</h2>
-        <form id="goal-form">
-          <label class="field-label" for="goal-label">目標の名前</label>
-          <input type="text" id="goal-label" class="text-input" placeholder="例：旅行資金">
-
-          <label class="field-label" for="goal-amount">目標金額</label>
-          <input type="number" id="goal-amount" class="text-input" inputmode="numeric" min="0" placeholder="0">
-
-          <label class="field-label" for="goal-date">目標日（任意）</label>
-          <input type="date" id="goal-date" class="text-input">
-
-          <button type="submit" class="primary-btn">目標を保存</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">進捗</h2>
-        <div id="goal-progress-detail"></div>
+        <div class="card-title-row">
+          <h2 class="card-title">貯金目標</h2>
+          <button type="button" class="add-icon-btn" id="add-goal-btn" aria-label="目標を追加">＋</button>
+        </div>
+        <p class="card-desc">目標は必須ではありません。「＋」から好きな数だけ追加できます。</p>
+        <div id="goal-list"></div>
+        <p class="empty-hint" id="goal-empty" hidden>まだ目標がありません。「＋」から目標を追加してみましょう。</p>
       </div>
     </section>
 

@@ -86,12 +86,6 @@ function monthTransactions(year, month) {
   return state.transactions.filter((t) => t.date.startsWith(prefix));
 }
 
-function savedTotal() {
-  return state.transactions
-    .filter((t) => t.categoryId === "saving")
-    .reduce((sum, t) => sum + (t.type === "income" ? -t.amount : t.amount), 0);
-}
-
 // ---------- ナビゲーション ----------
 
 function showView(viewName) {
@@ -188,20 +182,23 @@ function renderHome() {
 
 function renderGoalMini() {
   const el = document.getElementById("home-goal-content");
-  const goal = state.goal;
-  const saved = savedTotal();
-  if (!goal || !goal.amount) {
-    el.innerHTML = `<p class="empty-hint">「目標」タブで貯金目標を設定してみましょう。</p>`;
+  const goals = state.goals || [];
+  if (!goals.length) {
+    el.innerHTML = `<p class="empty-hint">「目標」タブで貯金目標を追加してみましょう。</p>`;
     return;
   }
-  const pct = Math.min(100, Math.round((saved / goal.amount) * 100));
-  el.innerHTML = `
-    <div class="goal-mini">
-      <span class="goal-mini-title">${escapeHtml(goal.label || "貯金目標")}</span>
-      <div class="goal-progress-track"><div class="goal-progress-fill" style="width:${pct}%"></div></div>
-      <div class="goal-progress-text"><span>${formatYen(saved)} / ${formatYen(goal.amount)}</span><span>${pct}%</span></div>
-    </div>
-  `;
+  el.innerHTML = goals.map((goal) => {
+    const amount = goal.amount || 0;
+    const saved = goal.saved || 0;
+    const pct = amount ? Math.min(100, Math.round((saved / amount) * 100)) : 0;
+    return `
+      <div class="goal-mini">
+        <span class="goal-mini-title">${escapeHtml(goal.label || "貯金目標")}</span>
+        <div class="goal-progress-track"><div class="goal-progress-fill" style="width:${pct}%"></div></div>
+        <div class="goal-progress-text"><span>${formatYen(saved)} / ${formatYen(amount)}</span><span>${pct}%</span></div>
+      </div>
+    `;
+  }).join("");
 }
 
 document.getElementById("home-prev-month").addEventListener("click", () => {
@@ -477,49 +474,83 @@ document.getElementById("list-filter-category").addEventListener("change", (e) =
 // ---------- 目標 ----------
 
 function renderGoal() {
-  document.getElementById("goal-label").value = state.goal.label || "";
-  document.getElementById("goal-amount").value = state.goal.amount || "";
-  document.getElementById("goal-date").value = state.goal.date || "";
-  renderGoalProgressDetail();
-}
+  const listEl = document.getElementById("goal-list");
+  const emptyEl = document.getElementById("goal-empty");
+  const goals = state.goals || [];
+  listEl.innerHTML = "";
 
-function renderGoalProgressDetail() {
-  const el = document.getElementById("goal-progress-detail");
-  const goal = state.goal;
-  const saved = savedTotal();
-
-  if (!goal.amount) {
-    el.innerHTML = `<p class="empty-hint">目標金額を入力すると、進捗バーが表示されます。</p>`;
+  if (!goals.length) {
+    emptyEl.hidden = false;
     return;
   }
+  emptyEl.hidden = true;
 
-  const pct = Math.min(100, Math.round((saved / goal.amount) * 100));
-  const remaining = Math.max(0, goal.amount - saved);
-  let dateHtml = "";
-  if (goal.date) {
-    dateHtml = `<p class="card-desc" style="margin-top:10px">目標日：${goal.date.replace(/-/g, "/")}</p>`;
-  }
-  el.innerHTML = `
-    <div class="goal-mini">
-      <span class="goal-mini-title">${escapeHtml(goal.label || "貯金目標")}</span>
-      <div class="goal-progress-track"><div class="goal-progress-fill" style="width:${pct}%"></div></div>
-      <div class="goal-progress-text"><span>${formatYen(saved)} / ${formatYen(goal.amount)}</span><span>${pct}%</span></div>
-      <p class="card-desc" style="margin-top:6px">あと ${formatYen(remaining)} で目標達成です。</p>
-      ${dateHtml}
-    </div>
-  `;
+  goals.forEach((goal) => {
+    const amount = goal.amount || 0;
+    const saved = goal.saved || 0;
+    const pct = amount ? Math.min(100, Math.round((saved / amount) * 100)) : 0;
+    const remaining = Math.max(0, amount - saved);
+
+    const card = document.createElement("div");
+    card.className = "goal-card";
+    card.innerHTML = `
+      <div class="goal-card-head">
+        <input type="text" class="text-input goal-label-input" placeholder="目標の名前（例：旅行資金）" value="${escapeHtml(goal.label || "")}">
+        <button type="button" class="goal-remove-btn" aria-label="削除">✕</button>
+      </div>
+      <div class="goal-fields">
+        <div>
+          <label class="field-label">目標金額</label>
+          <input type="number" class="text-input goal-amount-input" inputmode="numeric" min="0" placeholder="0" value="${amount || ""}">
+        </div>
+        <div>
+          <label class="field-label">現在の貯金額</label>
+          <input type="number" class="text-input goal-saved-input" inputmode="numeric" min="0" placeholder="0" value="${saved || ""}">
+        </div>
+      </div>
+      <label class="field-label" style="margin-top:16px">目標日（任意）</label>
+      <input type="date" class="text-input goal-date-input" value="${goal.date || ""}">
+      <div class="goal-progress-track" style="margin-top:14px"><div class="goal-progress-fill" style="width:${pct}%"></div></div>
+      <div class="goal-progress-text"><span>${formatYen(saved)} / ${formatYen(amount)}</span><span>${pct}%</span></div>
+      ${amount ? `<p class="card-desc" style="margin:6px 0 0">あと ${formatYen(remaining)} で目標達成です。</p>` : ""}
+    `;
+
+    card.querySelector(".goal-label-input").addEventListener("change", (e) => {
+      goal.label = e.target.value.trim();
+      saveData(state);
+    });
+    card.querySelector(".goal-amount-input").addEventListener("change", (e) => {
+      goal.amount = Number(e.target.value) || 0;
+      saveData(state);
+      renderGoal();
+    });
+    card.querySelector(".goal-saved-input").addEventListener("change", (e) => {
+      goal.saved = Number(e.target.value) || 0;
+      saveData(state);
+      renderGoal();
+    });
+    card.querySelector(".goal-date-input").addEventListener("change", (e) => {
+      goal.date = e.target.value;
+      saveData(state);
+    });
+    card.querySelector(".goal-remove-btn").addEventListener("click", () => {
+      if (!confirm("この目標を削除しますか？")) return;
+      state.goals = state.goals.filter((g) => g.id !== goal.id);
+      saveData(state);
+      renderGoal();
+      showToast("目標を削除しました");
+    });
+
+    listEl.appendChild(card);
+  });
 }
 
-document.getElementById("goal-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  state.goal = {
-    label: document.getElementById("goal-label").value.trim(),
-    amount: Number(document.getElementById("goal-amount").value) || 0,
-    date: document.getElementById("goal-date").value
-  };
+document.getElementById("add-goal-btn").addEventListener("click", () => {
+  if (!state.goals) state.goals = [];
+  state.goals.push({ id: uid(), label: "", amount: 0, date: "", saved: 0 });
   saveData(state);
-  renderGoalProgressDetail();
-  showToast("目標を保存しました");
+  renderGoal();
+  showToast("目標を追加しました");
 });
 
 // ---------- 設定 ----------
